@@ -7,6 +7,7 @@ from dataclasses import asdict, replace
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from random import Random
+from threading import Barrier
 from urllib.error import HTTPError
 from urllib.request import ProxyHandler, Request, build_opener
 
@@ -42,9 +43,11 @@ class EmulatorTests(unittest.TestCase):
 
     def test_concurrent_create_and_conflict(self):
         self.assertEqual(self.backend.read(self.context, authorised_project=self.project), ())
-        payloads = [self.event, replace(self.event, accepted=False)] * 6
+        payloads = (self.event, self.event, replace(self.event, accepted=False))
+        start = Barrier(len(payloads), timeout=5)
 
         def record(event):
+            start.wait()
             try:
                 return self.backend.record(event, authorised_project=self.project), event
             except ValueError as conflict:
@@ -52,12 +55,16 @@ class EmulatorTests(unittest.TestCase):
                     raise
                 return "conflict", event
 
-        with ThreadPoolExecutor(max_workers=8) as pool:
+        with ThreadPoolExecutor(max_workers=len(payloads)) as pool:
             results = list(pool.map(record, payloads))
         stored, = self.backend.read(self.context, authorised_project=self.project)
         self.assertEqual(sum(result is True for result, _ in results), 1)
         for result, event in results:
-            self.assertEqual(result == "conflict", event != stored)
+            if event != stored:
+                self.assertEqual(result, "conflict")
+            elif result is not True:
+                self.assertIs(result, False)
+        self.assertIs(self.backend.record(stored, authorised_project=self.project), False)
 
     def test_scope_isolation_and_client_rules(self):
         self.backend.record(self.event, authorised_project=self.project)
