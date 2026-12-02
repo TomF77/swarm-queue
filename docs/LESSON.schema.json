@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Curated shareable lesson",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "lesson_id",
+    "version",
+    "origin",
+    "targets",
+    "workflow",
+    "instruction",
+    "evidence_ref",
+    "reviewer",
+    "expires_at",
+    "approved",
+    "revoked"
+  ],
+  "properties": {
+    "lesson_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "origin": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "not": {
+          "const": "*"
+        },
+        "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+      }
+    },
+    "workflow": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+    },
+    "instruction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "pattern": "\\S"
+    },
+    "evidence_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^\\S(?:[^\\r\\n]*\\S)?$"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approved": {
+      "type": "boolean"
+    },
+    "revoked": {
+      "type": "boolean"
+    }
+  }
+}

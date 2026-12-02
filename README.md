@@ -333,3 +333,7 @@ Built by [Tom Fairhall](https://aibusinesshub.uk) after implementing autonomous 
 ---
 
 *"The swarm is smarter than any individual ant."* 🐜
+
+## Shadow learning proof
+
+The optional [shadow learning proof](docs/shadow-learning.md) provides replayable recommendations and a demo-only Firestore adapter.
